@@ -1,0 +1,185 @@
+{% extends "base.html" %}
+{% block content %}
+<h3>Add Candidate</h3>
+
+<!-- ✅ Added enctype="multipart/form-data" to allow file uploads -->
+<form method="POST" action="{{ url_for('admin_add_candidate') }}" enctype="multipart/form-data">
+  <!-- Basic Info -->
+  <div class="mb-2">
+    <label>Name</label>
+    <input class="form-control" name="name" required>
+  </div>
+
+  <div class="row">
+    <div class="col-md-3 mb-2">
+      <label>Age</label>
+      <input class="form-control" name="age">
+    </div>
+    <div class="col-md-3 mb-2">
+      <label>Gender</label>
+      <select class="form-control" name="gender">
+        <option value="">--</option>
+        <option>Male</option>
+        <option>Female</option>
+        <option>Other</option>
+      </select>
+    </div>
+    <div class="col-md-6 mb-2">
+  <label>Education</label>
+  <select class="form-select" name="education" required>
+    <option value="">-- Select Qualification --</option>
+    <option value="10th">10th</option>
+    <option value="12th">12th</option>
+    <option value="UG">UG (Undergraduate)</option>
+    <option value="PG">PG (Postgraduate)</option>
+  </select>
+</div>
+
+  </div>
+
+  <div class="row">
+    <div class="col-md-6">
+      <label>Party</label>
+      <select name="party_id" class="form-select">
+        <option value="">Independent</option>
+        {% for p in parties %}
+        <option value="{{ p.party_id }}">{{ p.party_name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-6">
+      <label>Constituency</label>
+      <select name="constituency_id" class="form-select" required>
+        {% for c in constituencies %}
+        <option value="{{ c.constituency_id }}">{{ c.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+  </div>
+
+  <!-- ✅ Added Upload Photo Section -->
+  <div class="mb-3 mt-2">
+    <label>Upload Photo</label>
+    <input class="form-control" type="file" name="photo" accept="image/*">
+    <small class="text-muted">Accepted formats: .jpg, .jpeg, .png, .gif</small>
+  </div>
+
+  <!-- Assets -->
+  <div class="row mt-2">
+    <div class="col-md-4">
+      <label>Total Assets</label>
+      <input class="form-control" name="total_assets" type="number">
+    </div>
+    <div class="col-md-4">
+      <label>Total Liabilities</label>
+      <input class="form-control" name="total_liabilities" type="number">
+    </div>
+    <div class="col-md-4">
+      <label>Declared Year</label>
+      <input class="form-control" name="declared_year" type="number">
+    </div>
+  </div>
+
+  <div class="mb-2 mt-2">
+    <label>Manifesto / Notes</label>
+    <textarea class="form-control" name="manifesto"></textarea>
+  </div>
+
+  <hr>
+
+  <!-- Criminal Cases -->
+  <h5>Criminal Cases</h5>
+  <div id="cases-section">
+    <div class="case-item border p-3 mb-2 rounded">
+      <div class="row">
+        <div class="col-md-4">
+          <label>Title</label>
+          <input class="form-control" name="case_title[]">
+        </div>
+        <div class="col-md-4">
+          <label>Type</label>
+          <input class="form-control" name="case_type[]">
+        </div>
+        <div class="col-md-4">
+          <label>IPC Sections</label>
+          <input class="form-control" name="ipc_sections[]">
+        </div>
+      </div>
+      <div class="row mt-2">
+        <div class="col-md-2">
+          <label>Severity</label>
+          <select class="form-control" name="severity[]">
+            <option>Minor</option>
+            <option>Moderate</option>
+            <option>Severe</option>
+          </select>
+        </div>
+        <div class="col-md-3">
+          <label>Status</label>
+          <select class="form-control" name="status[]">
+            <option>Pending</option>
+            <option>Convicted</option>
+            <option>Acquitted</option>
+          </select>
+        </div>
+        <div class="col-md-2">
+          <label>Filing Year</label>
+          <input class="form-control" name="filing_year[]" type="number">
+        </div>
+        <div class="col-md-5">
+          <label>Source URL</label>
+          <input class="form-control" name="source_url[]">
+        </div>
+      </div>
+    </div>
+  </div>
+  <button type="button" class="btn btn-sm btn-outline-secondary" onclick="addCase()">+ Add Another Case</button>
+
+  <hr>
+
+  <!-- Election Results -->
+  <h5>Election Results</h5>
+  <div id="results-section">
+    <div class="result-item border p-3 mb-2 rounded">
+      <div class="row">
+        <div class="col-md-3">
+          <label>Year</label>
+          <input class="form-control" name="result_year[]" type="number">
+        </div>
+        <div class="col-md-4">
+          <label>Votes Received</label>
+          <input class="form-control" name="votes_received[]" type="number">
+        </div>
+        <div class="col-md-5">
+          <label>Result</label>
+          <select class="form-control" name="result_status[]">
+            <option>Win</option>
+            <option>Lose</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </div>
+  <button type="button" class="btn btn-sm btn-outline-secondary" onclick="addResult()">+ Add Another Result</button>
+
+  <hr>
+  <button class="btn btn-primary" type="submit">Add Candidate</button>
+</form>
+
+<script>
+function addCase() {
+  const section = document.getElementById('cases-section');
+  const clone = section.firstElementChild.cloneNode(true);
+  clone.querySelectorAll('input').forEach(i => i.value = '');
+  section.appendChild(clone);
+}
+
+function addResult() {
+  const section = document.getElementById('results-section');
+  const clone = section.firstElementChild.cloneNode(true);
+  clone.querySelectorAll('input').forEach(i => i.value = '');
+  section.appendChild(clone);
+}
+</script>
+
+{% endblock %}

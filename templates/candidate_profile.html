@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block content %}
+<h3>{{ candidate.name }}</h3>
+<div class="row">
+  <div class="col-md-3">
+    <img src="{{ url_for('static', filename=candidate.photo_url) if candidate.photo_url else url_for('static', filename='img/default_profile.png') }}" alt="photo" class="img-fluid rounded">
+
+  </div>
+  <div class="col-md-9">
+    <p><strong>Party:</strong> {{ candidate.party_name or 'Independent' }}</p>
+    <p><strong>Education:</strong> {{ candidate.education }}</p>
+    <p><strong>Assets:</strong> ₹{{ candidate.total_assets }} | <strong>Liabilities:</strong> ₹{{ candidate.total_liabilities }}</p>
+    <p><strong>Contact:</strong> {{ candidate.contact }}</p>
+    <p><strong>Manifesto:</strong> {{ candidate.manifesto }}</p>
+  </div>
+</div>
+
+<hr>
+<h5>Criminal Cases</h5>
+{% if cases %}
+  <table class="table">
+    <thead><tr><th>Title</th><th>Type</th><th>Severity</th><th>Status</th><th>Year</th><th>Source</th></tr></thead>
+    <tbody>
+      {% for cs in cases %}
+      <tr>
+        <td>{{ cs.case_title }}</td>
+        <td>{{ cs.case_type }}</td>
+        <td>{{ cs.severity }}</td>
+        <td>{{ cs.status }}</td>
+        <td>{{ cs.filing_year }}</td>
+        <td>{% if cs.source_url %}<a href="{{ cs.source_url }}" target="_blank">link</a>{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% else %}
+  <p>No criminal cases recorded.</p>
+{% endif %}
+
+<hr>
+<h5>Election Results</h5>
+{% if results %}
+  <ul>
+  {% for r in results %}
+    <li>{{ r.year }} — {{ r.votes_received }} votes — {{ r.result }}</li>
+  {% endfor %}
+  </ul>
+{% else %}
+  <p>No election history.</p>
+{% endif %}
+{% endblock %}
+

@@ -1,0 +1,192 @@
+{% extends "base.html" %}
+{% block content %}
+<h3>Edit Candidate</h3>
+
+<form method="POST" enctype="multipart/form-data">
+  <!-- Basic Info -->
+  <div class="mb-2">
+    <label>Name</label>
+    <input class="form-control" name="name" value="{{ candidate.name }}" required>
+  </div>
+
+  <div class="row">
+    <div class="col-md-3 mb-2">
+      <label>Age</label>
+      <input class="form-control" name="age" value="{{ candidate.age or '' }}">
+    </div>
+    <div class="col-md-3 mb-2">
+      <label>Gender</label>
+      <select class="form-control" name="gender">
+        <option value="">--</option>
+        <option {% if candidate.gender=='Male' %}selected{% endif %}>Male</option>
+        <option {% if candidate.gender=='Female' %}selected{% endif %}>Female</option>
+        <option {% if candidate.gender=='Other' %}selected{% endif %}>Other</option>
+      </select>
+    </div>
+    <div class="col-md-6 mb-2">
+      <label>Education</label>
+      <select class="form-select" name="education" required>
+  <option value="10th" {% if candidate.education == '10th' %}selected{% endif %}>10th</option>
+  <option value="12th" {% if candidate.education == '12th' %}selected{% endif %}>12th</option>
+  <option value="UG" {% if candidate.education == 'UG' %}selected{% endif %}>UG (Undergraduate)</option>
+  <option value="PG" {% if candidate.education == 'PG' %}selected{% endif %}>PG (Postgraduate)</option>
+</select>
+
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="col-md-6">
+      <label>Party</label>
+      <select name="party_id" class="form-select">
+        <option value="">Independent</option>
+        {% for p in parties %}
+        <option value="{{ p.party_id }}" {% if candidate.party_id==p.party_id %}selected{% endif %}>{{ p.party_name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-6">
+      <label>Constituency</label>
+      <select name="constituency_id" class="form-select">
+        {% for c in constituencies %}
+        <option value="{{ c.constituency_id }}" {% if candidate.constituency_id==c.constituency_id %}selected{% endif %}>{{ c.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+  </div>
+
+  <!-- Photo -->
+  <div class="mb-3 mt-2">
+    <label>Current Photo</label><br>
+    <img src="{{ url_for('static', filename=candidate.photo_url) if candidate.photo_url else url_for('static', filename='img/default_profile.png') }}"
+         class="img-thumbnail mb-2" style="width:150px;">
+    <input class="form-control" type="file" name="photo" accept="image/*">
+    <small class="text-muted">Leave empty to keep current photo.</small>
+  </div>
+
+  <!-- Assets -->
+  <div class="row mt-2">
+    <div class="col-md-4"><label>Total Assets</label><input class="form-control" name="total_assets" value="{{ asset.total_assets or '' }}"></div>
+    <div class="col-md-4"><label>Total Liabilities</label><input class="form-control" name="total_liabilities" value="{{ asset.total_liabilities or '' }}"></div>
+    <div class="col-md-4"><label>Declared Year</label><input class="form-control" name="declared_year" value="{{ asset.declared_year or '' }}"></div>
+  </div>
+
+  <div class="mb-2 mt-2">
+    <label>Manifesto / Notes</label>
+    <textarea class="form-control" name="manifesto">{{ candidate.manifesto }}</textarea>
+  </div>
+
+  <div class="mb-2 mt-2">
+    <label>Contact</label>
+    <input class="form-control" name="contact" value="{{ candidate.contact }}">
+  </div>
+
+  <hr>
+
+  <!-- Criminal Cases -->
+  <h5>Criminal Cases</h5>
+  <div id="cases-section">
+    {% for case in cases %}
+    <div class="case-item border p-3 mb-2 rounded">
+      <div class="row">
+        <div class="col-md-4"><label>Title</label><input class="form-control" name="case_title[]" value="{{ case.case_title }}"></div>
+        <div class="col-md-4"><label>Type</label><input class="form-control" name="case_type[]" value="{{ case.case_type }}"></div>
+        <div class="col-md-4"><label>IPC Sections</label><input class="form-control" name="ipc_sections[]" value="{{ case.ipc_sections }}"></div>
+      </div>
+      <div class="row mt-2">
+        <div class="col-md-2"><label>Severity</label>
+          <select class="form-control" name="severity[]">
+            <option {% if case.severity=='Minor' %}selected{% endif %}>Minor</option>
+            <option {% if case.severity=='Moderate' %}selected{% endif %}>Moderate</option>
+            <option {% if case.severity=='Severe' %}selected{% endif %}>Severe</option>
+          </select>
+        </div>
+        <div class="col-md-3"><label>Status</label>
+          <select class="form-control" name="status[]">
+            <option {% if case.status=='Pending' %}selected{% endif %}>Pending</option>
+            <option {% if case.status=='Convicted' %}selected{% endif %}>Convicted</option>
+            <option {% if case.status=='Acquitted' %}selected{% endif %}>Acquitted</option>
+          </select>
+        </div>
+        <div class="col-md-2"><label>Filing Year</label><input class="form-control" name="filing_year[]" value="{{ case.filing_year or '' }}"></div>
+        <div class="col-md-5"><label>Source URL</label><input class="form-control" name="source_url[]" value="{{ case.source_url }}"></div>
+      </div>
+    </div>
+    {% endfor %}
+    {% if not cases %}
+    <!-- empty form for new case if none -->
+    <div class="case-item border p-3 mb-2 rounded">
+      <div class="row">
+        <div class="col-md-4"><label>Title</label><input class="form-control" name="case_title[]"></div>
+        <div class="col-md-4"><label>Type</label><input class="form-control" name="case_type[]"></div>
+        <div class="col-md-4"><label>IPC Sections</label><input class="form-control" name="ipc_sections[]"></div>
+      </div>
+      <div class="row mt-2">
+        <div class="col-md-2"><label>Severity</label>
+          <select class="form-control" name="severity[]"><option>Minor</option><option>Moderate</option><option>Severe</option></select>
+        </div>
+        <div class="col-md-3"><label>Status</label>
+          <select class="form-control" name="status[]"><option>Pending</option><option>Convicted</option><option>Acquitted</option></select>
+        </div>
+        <div class="col-md-2"><label>Filing Year</label><input class="form-control" name="filing_year[]"></div>
+        <div class="col-md-5"><label>Source URL</label><input class="form-control" name="source_url[]"></div>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+  <button type="button" class="btn btn-sm btn-outline-secondary" onclick="addCase()">+ Add Another Case</button>
+
+  <hr>
+
+  <!-- Election Results -->
+  <h5>Election Results</h5>
+  <div id="results-section">
+    {% for r in results %}
+    <div class="result-item border p-3 mb-2 rounded">
+      <div class="row">
+        <div class="col-md-3"><label>Year</label><input class="form-control" name="result_year[]" value="{{ r.year or '' }}"></div>
+        <div class="col-md-4"><label>Votes Received</label><input class="form-control" name="votes_received[]" value="{{ r.votes_received or '' }}"></div>
+        <div class="col-md-5"><label>Result</label>
+          <select class="form-control" name="result_status[]">
+            <option {% if r.result=='Win' %}selected{% endif %}>Win</option>
+            <option {% if r.result=='Lose' %}selected{% endif %}>Lose</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+    {% if not results %}
+    <div class="result-item border p-3 mb-2 rounded">
+      <div class="row">
+        <div class="col-md-3"><label>Year</label><input class="form-control" name="result_year[]"></div>
+        <div class="col-md-4"><label>Votes Received</label><input class="form-control" name="votes_received[]"></div>
+        <div class="col-md-5"><label>Result</label>
+          <select class="form-control" name="result_status[]"><option>Win</option><option>Lose</option></select>
+        </div>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+  <button type="button" class="btn btn-sm btn-outline-secondary" onclick="addResult()">+ Add Another Result</button>
+
+  <hr>
+  <button class="btn btn-primary" type="submit">Save Changes</button>
+  <a href="{{ url_for('admin_list_candidates') }}" class="btn btn-secondary">Cancel</a>
+</form>
+
+<script>
+function addCase() {
+  const section = document.getElementById('cases-section');
+  const clone = section.firstElementChild.cloneNode(true);
+  clone.querySelectorAll('input').forEach(i => i.value = '');
+  section.appendChild(clone);
+}
+function addResult() {
+  const section = document.getElementById('results-section');
+  const clone = section.firstElementChild.cloneNode(true);
+  clone.querySelectorAll('input').forEach(i => i.value = '');
+  section.appendChild(clone);
+}
+</script>
+
+{% endblock %}

@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block content %}
+<h3>Admin Dashboard</h3>
+<div class="row">
+  <div class="col-md-4">
+    <div class="card p-3">
+      <h5>Total Candidates</h5>
+      <h3>{{ total_candidates }}</h3>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card p-3">
+      <h5>Total Criminal Cases</h5>
+      <h3>{{ total_cases }}</h3>
+    </div>
+  </div>
+</div>
+<hr>
+<a href="{{ url_for('admin_add_candidate') }}" class="btn btn-success">Add Candidate</a>
+<a href="{{ url_for('analytics') }}" class="btn btn-info">Analytics</a>
+<a href="{{ url_for('admin_list_candidates') }}" class="btn btn-warning">Manage Candidates</a>
+{% endblock %}
+
